@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis Kompleksitas Algoritma — Itinerary Pariwisata O(2ⁿ) vs O(n)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigasi -->
+    <aside class="sidebar" aria-label="Navigasi Utama">
+      <div class="sidebar-brand">
+        <div class="brand-badge">AKA</div>
+        <div>
+          <h1 class="brand-title">Itinerary Benchmark</h1>
+          <p class="brand-subtitle">O(2ⁿ) Rekursif vs O(n) Iteratif</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <span class="nav-dot"></span>
+          <span>Dashboard Pengujian</span>
+        </button>
+        <button class="nav-item" data-view="dataset" type="button">
+          <span class="nav-dot"></span>
+          <span>Dataset Destinasi</span>
+        </button>
+        <button class="nav-item" data-view="theory" type="button">
+          <span class="nav-dot"></span>
+          <span>Model &amp; Kompleksitas</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="meta-card">
+          <div class="meta-row">
+            <span class="meta-label">Dataset Sumber</span>
+            <span class="meta-value">tourism_with_id.csv</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Total Destinasi</span>
+            <span class="meta-value" id="sidebarTotalDest">437 lokasi</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Batas Uji (n)</span>
+            <span class="meta-value">1 – 40 destinasi</span>
+          </div>
+        </div>
+        <div class="legend-mini">
+          <div class="legend-item">
+            <span class="swatch swatch-iter"></span>
+            <span>Iteratif — O(n)</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-rec"></span>
+            <span>Rekursif Naif — O(2ⁿ)</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 class="page-title" id="pageTitle">Dashboard Pengujian Kompleksitas</h2>
+          <p class="page-desc" id="pageDesc">
+            Studi kasus perhitungan jumlah kombinasi skema itinerary kunjungan dari n destinasi wisata pertama.
+          </p>
+        </div>
+        <div class="topbar-status" id="statusPill">
+          <span class="status-indicator"></span>
+          <span id="statusText">Siap diuji</span>
+        </div>
+      </header>
+
+      <!-- VIEW 1: DASHBOARD PENGUJIAN -->
+      <section class="view-section active" id="view-dashboard">
+        <!-- Panel Kontrol Pengujian -->
+        <section class="card control-panel" aria-label="Konfigurasi Pengujian">
+          <div class="control-grid">
+            <!-- Pilihan Algoritma -->
+            <div class="control-group">
+              <label class="control-label">Mode Pengujian Algoritma</label>
+              <div class="mode-selector" role="radiogroup" aria-label="Pilihan Algoritma">
+                <label class="mode-option">
+                  <input type="radio" name="algoMode" value="iterative" />
+                  <span class="mode-box">
+                    <span class="mode-title">Iteratif</span>
+                    <span class="mode-tag tag-iter">O(n)</span>
+                  </span>
+                </label>
+                <label class="mode-option">
+                  <input type="radio" name="algoMode" value="recursive" />
+                  <span class="mode-box">
+                    <span class="mode-title">Rekursif Naif</span>
+                    <span class="mode-tag tag-rec">O(2ⁿ)</span>
+                  </span>
+                </label>
+                <label class="mode-option">
+                  <input type="radio" name="algoMode" value="compare" checked />
+                  <span class="mode-box">
+                    <span class="mode-title">Bandingkan Keduanya</span>
+                    <span class="mode-tag tag-both">O(n) vs O(2ⁿ)</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Input Ukuran Masukan n -->
+            <div class="control-group">
+              <div class="label-row">
+                <label class="control-label" for="inputN">Ukuran Masukan (n Destinasi)</label>
+                <span class="range-hint">Rentang: 1 – 40</span>
+              </div>
+              <div class="input-run-row">
+                <input
+                  type="number"
+                  id="inputN"
+                  class="number-input"
+                  min="1"
+                  max="40"
+                  value="20"
+                  aria-describedby="safetyWarning"
+                />
+                <button type="button" id="runBenchmarkBtn" class="btn-primary">
+                  Jalankan Pengujian
+                </button>
+              </div>
+              <div class="preset-row" aria-label="Preset Cepat Ukuran n">
+                <span class="preset-caption">Preset:</span>
+                <button type="button" class="preset-btn" data-n="5">5</button>
+                <button type="button" class="preset-btn" data-n="10">10</button>
+                <button type="button" class="preset-btn" data-n="15">15</button>
+                <button type="button" class="preset-btn active" data-n="20">20</button>
+                <button type="button" class="preset-btn" data-n="25">25</button>
+                <button type="button" class="preset-btn" data-n="30">30</button>
+                <button type="button" class="preset-btn preset-warn" data-n="35">35</button>
+                <button type="button" class="preset-btn preset-danger" data-n="40">40</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Peringatan Batas Aman -->
+          <div class="alert-box hidden" id="safetyWarning" role="alert"></div>
+        </section>
+
+        <!-- Ringkasan Hasil Terakhir -->
+        <section class="summary-grid" aria-label="Ringkasan Hasil Terakhir">
+          <article class="card stat-card">
+            <span class="stat-label">Kombinasi Itinerary F(n)</span>
+            <strong class="stat-value" id="resCombinations">—</strong>
+            <span class="stat-sub" id="resSubN">Belum ada pengujian</span>
+          </article>
+
+          <article class="card stat-card">
+            <span class="stat-label">Akumulasi Biaya &amp; Durasi</span>
+            <strong class="stat-value" id="resCost">—</strong>
+            <span class="stat-sub" id="resDuration">Durasi total: —</span>
+          </article>
+
+          <article class="card stat-card stat-iter">
+            <span class="stat-label">Waktu Iteratif O(n)</span>
+            <strong class="stat-value text-iter" id="resIterTime">—</strong>
+            <span class="stat-sub" id="resIterMeta">Menunggu eksekusi</span>
+          </article>
+
+          <article class="card stat-card stat-rec">
+            <span class="stat-label">Waktu Rekursif O(2ⁿ)</span>
+            <strong class="stat-value text-rec" id="resRecTime">—</strong>
+            <span class="stat-sub" id="resRecMeta">Menunggu eksekusi</span>
+          </article>
+        </section>
+
+        <!-- Status Kesesuaian Hasil -->
+        <div class="match-banner card" id="matchBanner">
+          <span class="match-badge" id="matchBadge">BELUM DIUJI</span>
+          <span class="match-text" id="matchText">
+            Pilih mode algoritma dan ukuran n, lalu tekan "Jalankan Pengujian" untuk melihat hasil dan kurva running time.
+          </span>
+        </div>
+
+        <!-- Grafik & Daftar Destinasi Terpilih -->
+        <section class="visual-grid">
+          <!-- Visualisasi Grafik Running Time -->
+          <article class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Grafik Running Time: O(n) vs O(2ⁿ)</h3>
+                <p class="card-subtitle">Sumbu X: Ukuran Input (n) • Sumbu Y: Waktu Eksekusi (ms)</p>
+              </div>
+              <div class="chart-controls">
+                <button type="button" id="toggleScaleBtn" class="btn-ghost" title="Ubah skala sumbu Y">
+                  Skala: Linear
+                </button>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="runtimeChart"></canvas>
+              <div class="chart-empty" id="chartEmpty">
+                Jalankan minimal satu pengujian untuk memplot grafik running time.
+              </div>
+            </div>
+          </article>
+
+          <!-- Daftar Destinasi ke-1 sampai ke-n yang Diproses -->
+          <article class="card dest-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Destinasi ke-1 s.d. ke-<span id="destCountLabel">n</span></h3>
+                <p class="card-subtitle">Sub-dataset yang diproses pada pengujian terakhir</p>
+              </div>
+            </div>
+            <div class="table-scroll compact-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Nama Destinasi</th>
+                    <th>Kota</th>
+                    <th class="num">Biaya</th>
+                    <th class="num">Durasi</th>
+                  </tr>
+                </thead>
+                <tbody id="processedDestBody">
+                  <tr>
+                    <td colspan="5" class="empty-cell">Belum ada data destinasi yang diproses.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- Tabel Perbandingan Running Time (Riwayat) -->
+        <section class="card history-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Tabel Perbandingan Running Time</h3>
+              <p class="card-subtitle">Riwayat pengukuran rata-rata performance.now() setelah warm-up</p>
+            </div>
+            <button type="button" id="resetHistoryBtn" class="btn-danger-outline">
+              Reset Riwayat
+            </button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Ukuran Input (n)</th>
+                  <th>Kombinasi F(n)</th>
+                  <th class="num">Waktu Iteratif O(n)</th>
+                  <th class="num">Waktu Rekursif O(2ⁿ)</th>
+                  <th class="num">Selisih / Rasio</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody">
+                <tr>
+                  <td colspan="6" class="empty-cell">Riwayat pengujian masih kosong.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 2: EKSPLORASI DATASET -->
+      <section class="view-section" id="view-dataset">
+        <article class="card">
+          <div class="card-header dataset-header">
+            <div>
+              <h3 class="card-title">Dataset Destinasi Wisata Indonesia</h3>
+              <p class="card-subtitle">Menampilkan 437 destinasi dari tourism_with_id.csv (40 entri pertama dapat digunakan langsung untuk uji n = 1..40)</p>
+            </div>
+            <div class="filter-bar">
+              <input
+                type="search"
+                id="datasetSearch"
+                class="search-input"
+                placeholder="Cari nama atau kategori..."
+              />
+              <select id="cityFilter" class="select-input" aria-label="Filter Kota">
+                <option value="">Semua Kota</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-scroll dataset-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nama Destinasi</th>
+                  <th>Kategori</th>
+                  <th>Kota</th>
+                  <th class="num">Harga (Rp)</th>
+                  <th class="num">Rating</th>
+                  <th class="num">Durasi</th>
+                </tr>
+              </thead>
+              <tbody id="fullDatasetBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- VIEW 3: MODEL & KOMPLEKSITAS -->
+      <section class="view-section" id="view-theory">
+        <div class="theory-grid">
+          <article class="card theory-card">
+            <h3 class="card-title">Formulasi Studi Kasus Pariwisata</h3>
+            <p class="theory-text">
+              Diberikan <code>n</code> destinasi wisata pertama dari dataset. Saat menyusun itinerary kunjungan, wisatawan memiliki dua opsi pada setiap langkah:
+            </p>
+            <ul class="theory-list">
+              <li>Mengambil <strong>1 destinasi langsung</strong> dalam satu sesi kunjungan (menyisakan <code>n - 1</code> destinasi).</li>
+              <li>Menggabungkan <strong>2 destinasi berurutan</strong> dalam satu sesi kunjungan (menyisakan <code>n - 2</code> destinasi).</li>
+            </ul>
+            <div class="formula-box">
+              F(n) = F(n - 1) + F(n - 2), &nbsp;dengan basis F(0) = 1, F(1) = 1
+            </div>
+            <p class="theory-text">
+              Selain menghitung jumlah skema kombinasi <code>F(n)</code>, kedua algoritma juga mengakumulasi total biaya tiket masuk dan estimasi durasi kunjungan dari <code>n</code> destinasi terpilih.
+            </p>
+          </article>
+
+          <article class="card theory-card">
+            <h3 class="card-title">Perbandingan Kompleksitas Waktu</h3>
+            <div class="complexity-compare">
+              <div class="comp-box comp-iter">
+                <h4 class="text-iter">Iteratif — O(n)</h4>
+                <p>Menggunakan satu loop <code>for</code> dan dua variabel state (<code>prev2</code>, <code>prev1</code>) untuk menyimpan dua nilai sub-masalah sebelumnya.</p>
+                <ul>
+                  <li>Waktu: <strong>O(n)</strong> — linear</li>
+                  <li>Ruang: <strong>O(1)</strong> — konstan</li>
+                  <li>n = 40: hanya ~40 iterasi (&lt; 0.001 ms)</li>
+                </ul>
+              </div>
+              <div class="comp-box comp-rec">
+                <h4 class="text-rec">Rekursif Naif — O(2ⁿ)</h4>
+                <p>Memanggil fungsi rekursif dua kali (<code>n - 1</code> dan <code>n - 2</code>) tanpa memoization sehingga menghitung ulang sub-masalah identik secara eksponensial.</p>
+                <ul>
+                  <li>Waktu: <strong>O(2ⁿ)</strong> — eksponensial</li>
+                  <li>Ruang: <strong>O(n)</strong> — call stack</li>
+                  <li>n = 40: ~331 juta pemanggilan (&gt; 1.500 ms)</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <!-- Dataset & Algoritma Lokal (bebas CORS) -->
+  <script src="Data/tourism_data.js"></script>
+  <script src="Data/algorithms.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
