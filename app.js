@@ -16,20 +16,22 @@
     isRunning: false
   };
 
-  // DOM References
   const el = {
+    sidebar: document.querySelector('.sidebar'),
+    menuToggle: document.getElementById('menuToggle'),
     navItems: document.querySelectorAll('.nav-item'),
     views: document.querySelectorAll('.view-section'),
     pageTitle: document.getElementById('pageTitle'),
-    pageDesc: document.getElementById('pageDesc'),
     statusPill: document.getElementById('statusPill'),
     statusText: document.getElementById('statusText'),
     sidebarTotalDest: document.getElementById('sidebarTotalDest'),
+    matchBadge: document.getElementById('matchBadge'),
 
     modeInputs: document.querySelectorAll('input[name="algoMode"]'),
     inputN: document.getElementById('inputN'),
     presetBtns: document.querySelectorAll('.preset-btn'),
     runBtn: document.getElementById('runBenchmarkBtn'),
+    autoSweepBtn: document.getElementById('autoSweepBtn'),
     safetyWarning: document.getElementById('safetyWarning'),
 
     resCombinations: document.getElementById('resCombinations'),
@@ -40,35 +42,25 @@
     resIterMeta: document.getElementById('resIterMeta'),
     resRecTime: document.getElementById('resRecTime'),
     resRecMeta: document.getElementById('resRecMeta'),
-    matchBadge: document.getElementById('matchBadge'),
-    matchText: document.getElementById('matchText'),
 
     destCountLabel: document.getElementById('destCountLabel'),
     processedDestBody: document.getElementById('processedDestBody'),
     historyTableBody: document.getElementById('historyTableBody'),
     resetHistoryBtn: document.getElementById('resetHistoryBtn'),
-    toggleScaleBtn: document.getElementById('toggleScaleBtn'),
+    scaleBtns: document.querySelectorAll('.scale-btn'),
     chartCanvas: document.getElementById('runtimeChart'),
     chartEmpty: document.getElementById('chartEmpty'),
 
     datasetSearch: document.getElementById('datasetSearch'),
     cityFilter: document.getElementById('cityFilter'),
+    datasetCountInfo: document.getElementById('datasetCountInfo'),
     fullDatasetBody: document.getElementById('fullDatasetBody')
   };
 
-  const VIEW_META = {
-    dashboard: {
-      title: 'Dashboard Pengujian Kompleksitas',
-      desc: 'Studi kasus perhitungan jumlah kombinasi skema itinerary kunjungan dari n destinasi wisata pertama.'
-    },
-    dataset: {
-      title: 'Eksplorasi Dataset Destinasi Wisata',
-      desc: 'Data bersumber langsung dari tourism_with_id.csv (437 destinasi wisata di 5 kota).'
-    },
-    theory: {
-      title: 'Model Matematis & Analisis Kompleksitas',
-      desc: 'Relasi rekurens F(n) = F(n - 1) + F(n - 2) dengan pendekatan Iteratif O(n) vs Rekursif Naif O(2ⁿ).'
-    }
+  const VIEW_TITLES = {
+    dashboard: 'Pengujian Kompleksitas',
+    dataset: 'Dataset Destinasi',
+    theory: 'Model & Kompleksitas'
   };
 
   // Formatters
@@ -83,13 +75,13 @@
   function formatDuration(minutes) {
     const hrs = Math.floor(minutes / 60);
     const mins = minutes % 60;
-    if (hrs === 0) return `${formatNumber(mins)} menit`;
-    return `${formatNumber(minutes)} menit (${hrs}j ${mins}m)`;
+    if (hrs === 0) return `${formatNumber(mins)} mnt`;
+    return `${formatNumber(minutes)} mnt (${hrs}j ${mins}m)`;
   }
 
   function formatMs(ms) {
     if (ms == null) return '—';
-    if (ms < 0.001) return `${ms.toFixed(6)} ms`;
+    if (ms < 0.001) return `${(ms * 1000).toFixed(2)} µs`;
     if (ms < 1) return `${ms.toFixed(4)} ms`;
     return `${ms.toFixed(2)} ms`;
   }
@@ -115,22 +107,30 @@
     return val;
   }
 
-  // Navigation
+  // Navigation & Mobile Menu
   function initNavigation() {
+    if (el.menuToggle) {
+      el.menuToggle.addEventListener('click', () => {
+        const isOpen = el.sidebar.classList.toggle('open');
+        el.menuToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+    }
+
     el.navItems.forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.view;
         el.navItems.forEach((b) => b.classList.toggle('active', b === btn));
         el.views.forEach((v) => v.classList.toggle('active', v.id === `view-${target}`));
-        if (VIEW_META[target]) {
-          el.pageTitle.textContent = VIEW_META[target].title;
-          el.pageDesc.textContent = VIEW_META[target].desc;
+        if (VIEW_TITLES[target]) {
+          el.pageTitle.textContent = VIEW_TITLES[target];
         }
+        el.sidebar.classList.remove('open');
+        if (el.menuToggle) el.menuToggle.setAttribute('aria-expanded', 'false');
       });
     });
   }
 
-  // Safety warning & Preset synchronization
+  // Safety Warning
   function updateSafetyWarning() {
     const n = parseInt(el.inputN.value, 10);
     const mode = getSelectedMode();
@@ -142,18 +142,16 @@
 
     if (Number.isNaN(n) || n < MIN_N || n > MAX_N) {
       el.safetyWarning.className = 'alert-box danger';
-      el.safetyWarning.textContent = `Nilai n harus berada pada rentang ${MIN_N} sampai ${MAX_N}.`;
+      el.safetyWarning.textContent = `Input n harus antara ${MIN_N} sampai ${MAX_N}.`;
       return;
     }
 
     if (usesRecursive && n >= 38) {
       el.safetyWarning.className = 'alert-box danger';
-      el.safetyWarning.textContent =
-        `Peringatan Batas Aman (n = ${n}): Mode Rekursif Naif O(2ⁿ) memicu ratusan juta pemanggilan tanpa memoization dan dapat menjeda tab selama 1–5 detik.`;
+      el.safetyWarning.textContent = `Batas aman (n = ${n}): Rekursif O(2ⁿ) memakan waktu ±1–5 detik.`;
     } else if (usesRecursive && n >= 34) {
       el.safetyWarning.className = 'alert-box warn';
-      el.safetyWarning.textContent =
-        `Perhatian (n = ${n}): Mode Rekursif Naif O(2ⁿ) mulai memakan waktu signifikan (puluhan juta pemanggilan fungsi). Untuk n > 40 tidak diizinkan agar browser tidak freeze.`;
+      el.safetyWarning.textContent = `Perhatian (n = ${n}): Rekursif O(2ⁿ) mulai berat. Batas maksimal n = 40.`;
     } else {
       el.safetyWarning.className = 'alert-box hidden';
       el.safetyWarning.textContent = '';
@@ -164,17 +162,18 @@
     el.statusPill.classList.toggle('running', running);
     el.statusText.textContent = text;
     el.runBtn.disabled = running;
-    el.runBtn.textContent = running ? 'Mengukur Waktu...' : 'Jalankan Pengujian';
+    el.autoSweepBtn.disabled = running;
+    el.runBtn.textContent = running ? 'Proses...' : 'Jalankan';
   }
 
-  // Render Processed Destinations (1..n)
+  // Processed Destinations Table (1..n)
   function renderProcessedDestinations(n) {
     const slice = destinations.slice(0, n);
     el.destCountLabel.textContent = slice.length;
 
     if (slice.length === 0) {
       el.processedDestBody.innerHTML =
-        '<tr><td colspan="5" class="empty-cell">Tidak ada destinasi.</td></tr>';
+        '<tr><td colspan="5" class="empty-cell">Belum ada data.</td></tr>';
       return;
     }
 
@@ -192,11 +191,11 @@
       .join('');
   }
 
-  // Render Comparison History Table
+  // History Table
   function renderHistoryTable() {
     if (state.history.length === 0) {
       el.historyTableBody.innerHTML =
-        '<tr><td colspan="6" class="empty-cell">Riwayat pengujian masih kosong.</td></tr>';
+        '<tr><td colspan="6" class="empty-cell">Belum ada riwayat.</td></tr>';
       return;
     }
 
@@ -216,7 +215,7 @@
         return `
           <tr>
             <td>${idx + 1}</td>
-            <td><strong>n = ${entry.n}</strong></td>
+            <td><strong>${entry.n}</strong></td>
             <td><code>${formatNumber(entry.combinations)}</code></td>
             <td class="num text-iter">${iterCell}</td>
             <td class="num text-rec">${recCell}</td>
@@ -226,10 +225,19 @@
       .join('');
   }
 
-  // Chart.js Initialization & Update
+  // Chart Gradient Helper
+  function makeAreaGradient(ctx, chartArea, topColor, bottomColor) {
+    if (!chartArea) return topColor;
+    const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+    gradient.addColorStop(0, topColor);
+    gradient.addColorStop(1, bottomColor);
+    return gradient;
+  }
+
+  // Chart.js Initialization
   function initChart() {
     if (typeof window.Chart !== 'function') {
-      el.chartEmpty.textContent = 'Chart.js gagal dimuat (periksa koneksi internet untuk CDN).';
+      el.chartEmpty.textContent = 'Chart.js gagal dimuat (butuh koneksi internet).';
       el.chartEmpty.classList.remove('hidden');
       return;
     }
@@ -243,23 +251,39 @@
           {
             label: 'Iteratif O(n)',
             data: [],
-            borderColor: '#10b981',
-            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+            borderColor: '#2d6a4f',
+            backgroundColor: (context) => {
+              const { ctx: c, chartArea } = context.chart;
+              return makeAreaGradient(c, chartArea, 'rgba(45, 106, 79, 0.22)', 'rgba(45, 106, 79, 0.0)');
+            },
+            fill: true,
             borderWidth: 2.5,
-            pointRadius: 4,
-            pointHoverRadius: 6,
-            tension: 0.2,
+            pointBackgroundColor: '#2d6a4f',
+            pointBorderColor: '#fcfbf8',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            cubicInterpolationMode: 'monotone',
+            tension: 0.3,
             spanGaps: true
           },
           {
             label: 'Rekursif Naif O(2ⁿ)',
             data: [],
-            borderColor: '#f43f5e',
-            backgroundColor: 'rgba(244, 63, 94, 0.15)',
+            borderColor: '#b83b2a',
+            backgroundColor: (context) => {
+              const { ctx: c, chartArea } = context.chart;
+              return makeAreaGradient(c, chartArea, 'rgba(184, 59, 42, 0.24)', 'rgba(184, 59, 42, 0.0)');
+            },
+            fill: true,
             borderWidth: 2.5,
-            pointRadius: 4,
-            pointHoverRadius: 6,
-            tension: 0.2,
+            pointBackgroundColor: '#b83b2a',
+            pointBorderColor: '#fcfbf8',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            cubicInterpolationMode: 'monotone',
+            tension: 0.3,
             spanGaps: true
           }
         ]
@@ -267,30 +291,56 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: {
+          duration: 420,
+          easing: 'easeOutQuart'
+        },
         interaction: {
           mode: 'index',
           intersect: false
         },
         plugins: {
           legend: {
+            position: 'top',
+            align: 'end',
             labels: {
-              color: '#f8fafc',
+              color: '#1c1917',
+              font: {
+                family: "'Inter', sans-serif",
+                size: 12,
+                weight: '600'
+              },
               usePointStyle: true,
-              boxWidth: 8
+              pointStyle: 'circle',
+              boxWidth: 8,
+              padding: 16
             }
           },
           tooltip: {
-            backgroundColor: '#0f172a',
-            borderColor: '#334155',
+            backgroundColor: '#1c1917',
+            borderColor: '#7a4b2a',
             borderWidth: 1,
-            titleColor: '#f8fafc',
-            bodyColor: '#f8fafc',
+            padding: 10,
+            cornerRadius: 8,
+            titleColor: '#f6f1e9',
+            bodyColor: '#fcfbf8',
+            titleFont: { family: "'Inter', sans-serif", size: 12, weight: '700' },
+            bodyFont: { family: "'JetBrains Mono', monospace", size: 11 },
+            footerFont: { family: "'JetBrains Mono', monospace", size: 11 },
+            footerColor: '#e6ccb2',
             callbacks: {
-              title: (items) => `Ukuran Input n = ${items[0].label}`,
+              title: (items) => `Input n = ${items[0].label}`,
               label: (ctxItem) => {
                 const v = ctxItem.parsed.y;
-                if (v == null) return `${ctxItem.dataset.label}: —`;
-                return `${ctxItem.dataset.label}: ${formatMs(v)}`;
+                if (v == null) return ` ${ctxItem.dataset.label}: —`;
+                return ` ${ctxItem.dataset.label}: ${formatMs(v)}`;
+              },
+              footer: (items) => {
+                if (items.length === 2 && items[0].parsed.y > 0 && items[1].parsed.y != null) {
+                  const ratio = items[1].parsed.y / items[0].parsed.y;
+                  return `Rasio: ${formatNumber(Math.round(ratio))}× lebih lambat`;
+                }
+                return '';
               }
             }
           }
@@ -299,11 +349,20 @@
           x: {
             title: {
               display: true,
-              text: 'Ukuran Input (n Destinasi)',
-              color: '#94a3b8'
+              text: 'Ukuran Input (n)',
+              color: '#6b6156',
+              font: { family: "'Inter', sans-serif", size: 11, weight: '600' }
             },
-            ticks: { color: '#94a3b8' },
-            grid: { color: 'rgba(51, 65, 85, 0.4)' }
+            ticks: {
+              color: '#6b6156',
+              font: { family: "'JetBrains Mono', monospace", size: 11 }
+            },
+            grid: {
+              display: false
+            },
+            border: {
+              color: '#dfd4c3'
+            }
           },
           y: {
             type: 'linear',
@@ -311,10 +370,28 @@
             title: {
               display: true,
               text: 'Running Time (ms)',
-              color: '#94a3b8'
+              color: '#6b6156',
+              font: { family: "'Inter', sans-serif", size: 11, weight: '600' }
             },
-            ticks: { color: '#94a3b8' },
-            grid: { color: 'rgba(51, 65, 85, 0.4)' }
+            ticks: {
+              color: '#6b6156',
+              font: { family: "'JetBrains Mono', monospace", size: 11 },
+              callback: (value) => {
+                const num = Number(value);
+                if (num === 0) return '0';
+                if (num < 0.01) return num.toExponential(0);
+                if (num < 1) return num.toFixed(2);
+                return formatNumber(Number(num.toFixed(1)));
+              }
+            },
+            grid: {
+              color: 'rgba(164, 113, 72, 0.16)',
+              tickLength: 0
+            },
+            border: {
+              dash: [4, 4],
+              color: 'transparent'
+            }
           }
         }
       }
@@ -335,7 +412,6 @@
 
     el.chartEmpty.classList.add('hidden');
 
-    // Aggregate latest measurement per distinct n, sorted ascending by n
     const byN = new Map();
     for (const item of state.history) {
       const existing = byN.get(item.n) || { n: item.n, iterMs: null, recMs: null };
@@ -358,103 +434,120 @@
     state.chart.update();
   }
 
-  // Run Benchmark
-  function runBenchmark() {
-    if (state.isRunning) return;
-    if (!hitungItineraryIteratif || !hitungItineraryRekursif) {
-      el.matchBadge.className = 'match-badge mismatch';
-      el.matchBadge.textContent = 'ERROR';
-      el.matchText.textContent = 'Modul algoritma tidak ditemukan.';
-      return;
+  // Execute Single Benchmark Step
+  function executeSingle(n, mode) {
+    let iterBench = null;
+    let recBench = null;
+
+    if (mode === 'iterative' || mode === 'compare') {
+      iterBench = benchmarkAlgorithm(hitungItineraryIteratif, destinations, n, false);
     }
+    if (mode === 'recursive' || mode === 'compare') {
+      recBench = benchmarkAlgorithm(hitungItineraryRekursif, destinations, n, true);
+    }
+
+    const primaryRes = (iterBench || recBench).result;
+
+    el.resCombinations.textContent = formatNumber(primaryRes.combinations);
+    el.resSubN.textContent = `n = ${n} destinasi`;
+    el.resCost.textContent = formatRupiah(primaryRes.totalCost);
+    el.resDuration.textContent = formatDuration(primaryRes.totalDuration);
+
+    if (iterBench) {
+      el.resIterTime.textContent = formatMs(iterBench.avgTimeMs);
+      el.resIterMeta.textContent = `${formatNumber(iterBench.iterations)}× rata-rata`;
+    } else {
+      el.resIterTime.textContent = '—';
+      el.resIterMeta.textContent = 'Nonaktif';
+    }
+
+    if (recBench) {
+      el.resRecTime.textContent = formatMs(recBench.avgTimeMs);
+      el.resRecMeta.textContent = `${formatNumber(recBench.iterations)}× rata-rata`;
+    } else {
+      el.resRecTime.textContent = '—';
+      el.resRecMeta.textContent = 'Nonaktif';
+    }
+
+    if (iterBench && recBench) {
+      const isMatch =
+        iterBench.result.combinations === recBench.result.combinations &&
+        iterBench.result.totalCost === recBench.result.totalCost &&
+        iterBench.result.totalDuration === recBench.result.totalDuration;
+
+      el.matchBadge.className = isMatch ? 'match-badge ok' : 'match-badge mismatch';
+      el.matchBadge.textContent = isMatch ? 'HASIL COCOK' : 'TIDAK COCOK';
+    } else {
+      el.matchBadge.className = 'match-badge single';
+      el.matchBadge.textContent = mode === 'iterative' ? 'ITERATIF' : 'REKURSIF';
+    }
+
+    state.history.push({
+      n,
+      combinations: primaryRes.combinations,
+      iterMs: iterBench ? iterBench.avgTimeMs : null,
+      recMs: recBench ? recBench.avgTimeMs : null
+    });
+
+    renderProcessedDestinations(n);
+    renderHistoryTable();
+    updateChart();
+  }
+
+  function runBenchmark() {
+    if (state.isRunning || !hitungItineraryIteratif || !hitungItineraryRekursif) return;
 
     const n = getValidatedN();
     const mode = getSelectedMode();
     updateSafetyWarning();
 
     state.isRunning = true;
-    setStatus(true, `Menjalankan uji n = ${n}...`);
+    setStatus(true, `Uji n = ${n}...`);
 
-    // Yield briefly so the browser paints the running state before heavy synchronous recursion
     setTimeout(() => {
       try {
-        let iterBench = null;
-        let recBench = null;
-
-        if (mode === 'iterative' || mode === 'compare') {
-          iterBench = benchmarkAlgorithm(hitungItineraryIteratif, destinations, n, false);
-        }
-        if (mode === 'recursive' || mode === 'compare') {
-          recBench = benchmarkAlgorithm(hitungItineraryRekursif, destinations, n, true);
-        }
-
-        const primaryRes = (iterBench || recBench).result;
-
-        // Update Summary Cards
-        el.resCombinations.textContent = formatNumber(primaryRes.combinations);
-        el.resSubN.textContent = `Untuk n = ${n} destinasi pertama`;
-        el.resCost.textContent = formatRupiah(primaryRes.totalCost);
-        el.resDuration.textContent = `Durasi total: ${formatDuration(primaryRes.totalDuration)}`;
-
-        if (iterBench) {
-          el.resIterTime.textContent = formatMs(iterBench.avgTimeMs);
-          el.resIterMeta.textContent = `Rata-rata ${formatNumber(iterBench.iterations)}× ulang`;
-        } else {
-          el.resIterTime.textContent = '—';
-          el.resIterMeta.textContent = 'Tidak dijalankan';
-        }
-
-        if (recBench) {
-          el.resRecTime.textContent = formatMs(recBench.avgTimeMs);
-          el.resRecMeta.textContent = `Rata-rata ${formatNumber(recBench.iterations)}× ulang`;
-        } else {
-          el.resRecTime.textContent = '—';
-          el.resRecMeta.textContent = 'Tidak dijalankan';
-        }
-
-        // Consistency Status
-        if (iterBench && recBench) {
-          const isMatch =
-            iterBench.result.combinations === recBench.result.combinations &&
-            iterBench.result.totalCost === recBench.result.totalCost &&
-            iterBench.result.totalDuration === recBench.result.totalDuration;
-
-          if (isMatch) {
-            el.matchBadge.className = 'match-badge ok';
-            el.matchBadge.textContent = 'HASIL COCOK';
-            el.matchText.textContent = `Iteratif O(n) dan Rekursif O(2ⁿ) menghasilkan nilai identik (${formatNumber(primaryRes.combinations)} kombinasi).`;
-          } else {
-            el.matchBadge.className = 'match-badge mismatch';
-            el.matchBadge.textContent = 'TIDAK COCOK';
-            el.matchText.textContent = 'Terdapat perbedaan hasil antara Iteratif dan Rekursif.';
-          }
-        } else {
-          el.matchBadge.className = 'match-badge single';
-          el.matchBadge.textContent = mode === 'iterative' ? 'MODE ITERATIF' : 'MODE REKURSIF';
-          el.matchText.textContent = `Eksekusi tunggal selesai untuk n = ${n} destinasi (${formatNumber(primaryRes.combinations)} kombinasi).`;
-        }
-
-        // Record History
-        state.history.push({
-          n,
-          combinations: primaryRes.combinations,
-          iterMs: iterBench ? iterBench.avgTimeMs : null,
-          recMs: recBench ? recBench.avgTimeMs : null
-        });
-
-        renderProcessedDestinations(n);
-        renderHistoryTable();
-        updateChart();
+        executeSingle(n, mode);
         setStatus(false, `Selesai (n = ${n})`);
       } finally {
         state.isRunning = false;
       }
-    }, 25);
+    }, 20);
+  }
+
+  // Auto-Plot Sweep (n = 5, 10, 15, 20, 25, 30, 35)
+  function runAutoSweep() {
+    if (state.isRunning || !hitungItineraryIteratif || !hitungItineraryRekursif) return;
+
+    const sweepValues = [5, 10, 15, 20, 25, 30, 35];
+    const compareRadio = document.querySelector('input[name="algoMode"][value="compare"]');
+    if (compareRadio) compareRadio.checked = true;
+
+    state.isRunning = true;
+    let idx = 0;
+
+    function step() {
+      if (idx >= sweepValues.length) {
+        state.isRunning = false;
+        setStatus(false, 'Kurva 5→35 selesai');
+        return;
+      }
+      const currentN = sweepValues[idx++];
+      el.inputN.value = currentN;
+      updateSafetyWarning();
+      setStatus(true, `Plot n = ${currentN}...`);
+
+      setTimeout(() => {
+        executeSingle(currentN, 'compare');
+        step();
+      }, 30);
+    }
+
+    step();
   }
 
   // Dataset Explorer
   function initDatasetExplorer() {
-    el.sidebarTotalDest.textContent = `${destinations.length} lokasi`;
+    el.sidebarTotalDest.textContent = `${destinations.length} destinasi`;
 
     const cities = [...new Set(destinations.map((d) => d.city))].sort();
     cities.forEach((city) => {
@@ -477,9 +570,11 @@
         return matchCity && matchQuery;
       });
 
+      el.datasetCountInfo.textContent = `${filtered.length} destinasi`;
+
       if (filtered.length === 0) {
         el.fullDatasetBody.innerHTML =
-          '<tr><td colspan="7" class="empty-cell">Tidak ada destinasi yang sesuai filter.</td></tr>';
+          '<tr><td colspan="7" class="empty-cell">Data tidak ditemukan.</td></tr>';
         return;
       }
 
@@ -520,6 +615,7 @@
     });
 
     el.runBtn.addEventListener('click', runBenchmark);
+    el.autoSweepBtn.addEventListener('click', runAutoSweep);
 
     el.inputN.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') runBenchmark();
@@ -529,13 +625,17 @@
       state.history = [];
       renderHistoryTable();
       updateChart();
-      setStatus(false, 'Riwayat direset');
+      el.matchBadge.className = 'match-badge';
+      el.matchBadge.textContent = 'SIAP';
+      setStatus(false, 'Direset');
     });
 
-    el.toggleScaleBtn.addEventListener('click', () => {
-      state.useLogScale = !state.useLogScale;
-      el.toggleScaleBtn.textContent = state.useLogScale ? 'Skala: Logaritmik' : 'Skala: Linear';
-      updateChart();
+    el.scaleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.useLogScale = btn.dataset.scale === 'log';
+        el.scaleBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        updateChart();
+      });
     });
   }
 
