@@ -422,6 +422,56 @@ return hasil</code></pre>
             <strong>Kesimpulan:</strong> Kedua algoritma selalu menghasilkan nilai <code>F(n)</code> yang identik, namun pendekatan <strong>Iteratif O(n)</strong> jauh lebih efisien secara asimtotik dibandingkan <strong>Rekursif Naif O(2ⁿ)</strong> karena menghindari perhitungan ulang sub-masalah.
           </div>
         </article>
+
+        <!-- 5. Glosarium Istilah & Simbol -->
+        <article class="card theory-card">
+          <div class="theory-header">
+            <span class="theory-tag">Panduan Presentasi</span>
+            <h3 class="card-title">Arti Simbol &amp; Istilah</h3>
+          </div>
+          <div class="glossary-grid">
+            <div class="glossary-item">
+              <span class="glossary-term">µs (Mikrodetik)</span>
+              <p>Sepersejuta detik (<code>1 ms = 1.000 µs</code>). Muncul saat eksekusi sangat cepat (&lt; 0,001 ms), umumnya pada Iteratif <code>O(n)</code>.</p>
+            </div>
+            <div class="glossary-item">
+              <span class="glossary-term">ms (Milidetik)</span>
+              <p>Seperseribu detik (<code>1 detik = 1.000 ms</code>). Satuan utama pengukuran <code>performance.now()</code> dan sumbu Y grafik.</p>
+            </div>
+            <div class="glossary-item">
+              <span class="glossary-term">Linear (Skala Grafik)</span>
+              <p>Jarak nilai sumbu Y naik seragam (misal 0, 200, 400). Memperjelas lonjakan tajam kurva <code>O(2ⁿ)</code> dibanding <code>O(n)</code> yang datar.</p>
+            </div>
+            <div class="glossary-item">
+              <span class="glossary-term">Log (Skala Logaritmik)</span>
+              <p>Jarak sumbu Y naik per kelipatan 10× (0,01 → 0,1 → 1 → 10). Berguna agar nilai kecil <code>O(n)</code> tetap terbaca bersama nilai besar <code>O(2ⁿ)</code>.</p>
+            </div>
+            <div class="glossary-item">
+              <span class="glossary-term">Big-O — O(n) vs O(2ⁿ)</span>
+              <p>Notasi batas atas laju pertumbuhan waktu. <code>O(n)</code> naik stabil sebanding input; <code>O(2ⁿ)</code> meledak eksponensial tiap input bertambah.</p>
+            </div>
+            <div class="glossary-item">
+              <span class="glossary-term">Θ(n) (Theta)</span>
+              <p>Batas ketat (<em>tight bound</em>): waktu terbaik (<em>best case</em>) dan terburuk (<em>worst case</em>) algoritma sama-sama berada di kelas linear <code>n</code>.</p>
+            </div>
+            <div class="glossary-item">
+              <span class="glossary-term">Base Case</span>
+              <p>Kondisi berhenti pada rekursi (<code>F(0)=1</code>, <code>F(1)=1</code>) agar pemanggilan fungsi tidak berulang tanpa akhir.</p>
+            </div>
+            <div class="glossary-item">
+              <span class="glossary-term">Memoization</span>
+              <p>Teknik menyimpan hasil sub-masalah ke memori agar tidak dihitung ulang. Sengaja <strong>tidak dipakai</strong> pada Rekursif Naif agar sifat asli <code>O(2ⁿ)</code> terlihat.</p>
+            </div>
+            <div class="glossary-item">
+              <span class="glossary-term">Call Stack</span>
+              <p>Tumpukan memori sementara untuk setiap pemanggilan fungsi rekursif sebelum kembali, sehingga kebutuhan ruang Rekursif adalah <code>O(n)</code>.</p>
+            </div>
+            <div class="glossary-item">
+              <span class="glossary-term">Warm-up &amp; Rata-rata</span>
+              <p>Pemanasan awal sebelum mengukur waktu agar mesin JavaScript stabil, lalu hasil dirata-ratakan dari banyak pengulangan supaya presisi.</p>
+            </div>
+          </div>
+        </article>
       </section>
     </main>
   </div>
