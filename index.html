@@ -302,30 +302,126 @@
       <!-- VIEW 3: TEORI -->
       <section class="view-section" id="view-theory">
         <div class="theory-grid">
+          <!-- 1. Studi Kasus & Relasi Rekurens -->
           <article class="card theory-card">
-            <h3 class="card-title">Relasi Rekurens</h3>
-            <p class="theory-text">
-              Setiap langkah menyusun itinerary dapat memilih <strong>1 destinasi</strong> atau menggabungkan <strong>2 destinasi berurutan</strong>.
-            </p>
-            <div class="formula-box">
-              F(n) = F(n - 1) + F(n - 2) &nbsp;|&nbsp; F(0) = 1, F(1) = 1
+            <div class="theory-header">
+              <span class="theory-tag">Topik #126 · Pariwisata</span>
+              <h3 class="card-title">Studi Kasus &amp; Pola Fibonacci</h3>
             </div>
+            <p class="theory-text">
+              Menggunakan <strong>Indonesia Tourism Destination Dataset (Kaggle)</strong> (437 destinasi). Saat menyusun itinerary dari <code>n</code> destinasi pertama, di setiap langkah wisatawan punya 2 opsi:
+            </p>
+            <ul class="theory-list">
+              <li>Ambil <strong>1 destinasi</strong> langsung dalam satu sesi → sisa <code>n - 1</code>.</li>
+              <li>Gabungkan <strong>2 destinasi berurutan</strong> dalam satu sesi → sisa <code>n - 2</code>.</li>
+            </ul>
+            <div class="formula-box">
+              F(n) = F(n - 1) + F(n - 2) &nbsp;|&nbsp; Basis: F(0) = 1, F(1) = 1
+            </div>
+            <p class="theory-note">
+              Contoh nilai: <code>n=1 → 1</code>, <code>n=2 → 2</code>, <code>n=3 → 3</code>, <code>n=5 → 8</code>, <code>n=20 → 10.946</code>, <code>n=40 → 165.580.141</code>.
+            </p>
           </article>
 
+          <!-- 2. Analisis Asimtotik -->
           <article class="card theory-card">
-            <h3 class="card-title">Kompleksitas</h3>
+            <div class="theory-header">
+              <span class="theory-tag">CLO 1 &amp; CLO 2</span>
+              <h3 class="card-title">Analisis Kompleksitas Asimtotik</h3>
+            </div>
             <div class="complexity-compare">
               <div class="comp-box comp-iter">
-                <h4 class="text-iter">Iteratif — O(n)</h4>
-                <p>1 loop <code>for</code> + state <code>prev2, prev1</code> · Ruang <strong>O(1)</strong></p>
+                <h4 class="text-iter">Iteratif — O(n) Linear</h4>
+                <p>
+                  Menggunakan 1 perulangan <code>for</code> dari <code>0</code> sampai <code>n - 1</code> dengan 2 variabel state (<code>prev2</code>, <code>prev1</code>).
+                </p>
+                <div class="mini-formula">T(n) = c₁·n + c₀ ∈ Θ(n) → O(n) · Ruang O(1)</div>
               </div>
               <div class="comp-box comp-rec">
-                <h4 class="text-rec">Rekursif Naif — O(2ⁿ)</h4>
-                <p>2 cabang rekursif tanpa memoization · Ruang <strong>O(n)</strong></p>
+                <h4 class="text-rec">Rekursif Naif — O(2ⁿ) Eksponensial</h4>
+                <p>
+                  Memanggil dirinya 2 kali (<code>n - 1</code> dan <code>n - 2</code>) tanpa <em>memoization</em>, sehingga sub-masalah yang sama dihitung berulang kali membentuk pohon biner.
+                </p>
+                <div class="mini-formula">T(n) = T(n - 1) + T(n - 2) + c ∈ O(2ⁿ) · Ruang O(n)</div>
               </div>
             </div>
           </article>
         </div>
+
+        <!-- 3. Perbandingan Pseudocode -->
+        <article class="card theory-card">
+          <h3 class="card-title">Perbandingan Logika Algoritma</h3>
+          <div class="code-compare-grid">
+            <div class="code-panel">
+              <div class="code-panel-head head-iter">Iteratif · O(n)</div>
+              <pre class="code-block"><code>prev2 = 1; prev1 = 1; hasil = 1
+for i = 0 to n - 1:
+  totalBiaya += dest[i].price
+  totalDurasi += dest[i].time_minutes
+  if i &gt;= 1:
+    hasil = prev1 + prev2
+    prev2 = prev1
+    prev1 = hasil
+return hasil</code></pre>
+            </div>
+            <div class="code-panel">
+              <div class="code-panel-head head-rec">Rekursif Naif · O(2ⁿ)</div>
+              <pre class="code-block"><code>function countWays(k):
+  if k &lt;= 1:
+    return 1          // Base case
+  return countWays(k - 1)
+       + countWays(k - 2)  // 2 cabang tanpa cache
+
+// Pada n = 40 → ~331 juta pemanggilan fungsi!</code></pre>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Ringkasan Efisiensi & Kesimpulan Presentasi -->
+        <article class="card theory-card">
+          <h3 class="card-title">Ringkasan Perbandingan &amp; Kesimpulan Efisiensi</h3>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Aspek</th>
+                  <th class="text-iter">Iteratif O(n)</th>
+                  <th class="text-rec">Rekursif Naif O(2ⁿ)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Kompleksitas Waktu</strong></td>
+                  <td>Linear — <code>O(n)</code> (Best &amp; Worst sama)</td>
+                  <td>Eksponensial — <code>O(2ⁿ)</code> (tumbuh ~1,618× per +1 input)</td>
+                </tr>
+                <tr>
+                  <td><strong>Kompleksitas Ruang</strong></td>
+                  <td><code>O(1)</code> — hanya variabel tetap</td>
+                  <td><code>O(n)</code> — tumpukan <em>call stack</em> sedalam n</td>
+                </tr>
+                <tr>
+                  <td><strong>Input Kecil (n ≤ 15)</strong></td>
+                  <td>Sangat cepat (&lt; 0,001 ms)</td>
+                  <td>Masih cepat (&lt; 0,02 ms), beda belum terasa</td>
+                </tr>
+                <tr>
+                  <td><strong>Input Besar (n = 35–40)</strong></td>
+                  <td>Tetap datar (&lt; 0,001 ms)</td>
+                  <td>Melonjak drastis (100 ms – &gt;1.000 ms)</td>
+                </tr>
+                <tr>
+                  <td><strong>Kelayakan</strong></td>
+                  <td><strong>Tepat &amp; efisien</strong> untuk skala besar</td>
+                  <td><strong>Tidak efisien</strong> tanpa optimasi (<em>memoization</em>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="conclusion-box">
+            <strong>Kesimpulan:</strong> Kedua algoritma selalu menghasilkan nilai <code>F(n)</code> yang identik, namun pendekatan <strong>Iteratif O(n)</strong> jauh lebih efisien secara asimtotik dibandingkan <strong>Rekursif Naif O(2ⁿ)</strong> karena menghindari perhitungan ulang sub-masalah.
+          </div>
+        </article>
       </section>
     </main>
   </div>
