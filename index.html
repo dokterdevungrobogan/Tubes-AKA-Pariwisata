@@ -352,29 +352,43 @@
 
         <!-- 3. Perbandingan Pseudocode -->
         <article class="card theory-card">
-          <h3 class="card-title">Perbandingan Logika Algoritma</h3>
+          <h3 class="card-title">Perbandingan Pseudocode Algoritma</h3>
           <div class="code-compare-grid">
             <div class="code-panel">
-              <div class="code-panel-head head-iter">Iteratif · O(n)</div>
-              <pre class="code-block"><code>prev2 = 1; prev1 = 1; hasil = 1
-for i = 0 to n - 1:
-  totalBiaya += dest[i].price
-  totalDurasi += dest[i].time_minutes
-  if i &gt;= 1:
-    hasil = prev1 + prev2
-    prev2 = prev1
-    prev1 = hasil
-return hasil</code></pre>
+              <div class="code-panel-head head-iter">Pseudocode Iteratif · O(n)</div>
+              <pre class="code-block"><code>FUNCTION HitungItineraryIteratif(destinasi, n)
+  prev2 ← 1
+  prev1 ← 1
+  hasil ← 1
+  totalBiaya ← 0
+  totalDurasi ← 0
+
+  FOR i ← 1 TO n DO
+    totalBiaya ← totalBiaya + biaya(destinasi[i])
+    totalDurasi ← totalDurasi + durasi(destinasi[i])
+    IF i ≥ 2 THEN
+      hasil ← prev1 + prev2
+      prev2 ← prev1
+      prev1 ← hasil
+    ENDIF
+  ENDFOR
+
+  RETURN hasil, totalBiaya, totalDurasi
+ENDFUNCTION</code></pre>
             </div>
             <div class="code-panel">
-              <div class="code-panel-head head-rec">Rekursif Naif · O(2ⁿ)</div>
-              <pre class="code-block"><code>function countWays(k):
-  if k &lt;= 1:
-    return 1          // Base case
-  return countWays(k - 1)
-       + countWays(k - 2)  // 2 cabang tanpa cache
+              <div class="code-panel-head head-rec">Pseudocode Rekursif Naif · O(2ⁿ)</div>
+              <pre class="code-block"><code>FUNCTION HitungKombinasiRekursif(k)
+  IF k ≤ 1 THEN
+    RETURN 1                  { Base case: F(0)=1, F(1)=1 }
+  ELSE
+    RETURN HitungKombinasiRekursif(k - 1)
+         + HitungKombinasiRekursif(k - 2)
+                              { 2 cabang tanpa memoization }
+  ENDIF
+ENDFUNCTION
 
-// Pada n = 40 → ~331 juta pemanggilan fungsi!</code></pre>
+{ Pada n = 40 terjadi ~331 juta pemanggilan fungsi }</code></pre>
             </div>
           </div>
         </article>
