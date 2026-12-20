@@ -357,17 +357,17 @@
             <div class="code-panel">
               <div class="code-panel-head head-iter">Pseudocode Iteratif · O(n)</div>
               <pre class="code-block"><code>FUNCTION HitungItineraryIteratif(destinasi, n)
-  prev2 ← 1
-  prev1 ← 1
+  prev2 ← 1                   // F(0) = 1
+  prev1 ← 1                   // F(1) = 1
   hasil ← 1
   totalBiaya ← 0
   totalDurasi ← 0
 
-  FOR i ← 1 TO n DO
+  FOR i ← 1 TO n DO           // 1 loop linear O(n)
     totalBiaya ← totalBiaya + biaya(destinasi[i])
     totalDurasi ← totalDurasi + durasi(destinasi[i])
     IF i ≥ 2 THEN
-      hasil ← prev1 + prev2
+      hasil ← prev1 + prev2   // F(n) = F(n-1) + F(n-2)
       prev2 ← prev1
       prev1 ← hasil
     ENDIF
@@ -380,15 +380,15 @@ ENDFUNCTION</code></pre>
               <div class="code-panel-head head-rec">Pseudocode Rekursif Naif · O(2ⁿ)</div>
               <pre class="code-block"><code>FUNCTION HitungKombinasiRekursif(k)
   IF k ≤ 1 THEN
-    RETURN 1                  { Base case: F(0)=1, F(1)=1 }
+    RETURN 1                  // Base case: F(0)=1, F(1)=1
   ELSE
     RETURN HitungKombinasiRekursif(k - 1)
          + HitungKombinasiRekursif(k - 2)
-                              { 2 cabang tanpa memoization }
+                              // 2 cabang tanpa memoization
   ENDIF
 ENDFUNCTION
 
-{ Pada n = 40 terjadi ~331 juta pemanggilan fungsi }</code></pre>
+// Pada n = 40 → ~331 juta pemanggilan fungsi!</code></pre>
             </div>
           </div>
         </article>
